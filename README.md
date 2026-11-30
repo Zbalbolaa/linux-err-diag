@@ -19,8 +19,7 @@ cover the error), and flags destructive commands before the user runs them.
 | **Authors** | **Yasser BENDI** · **Yassir ALAKHOUCH** |
 | **Programme** | 4th-year Computer Engineering, Cybersecurity track — Université Internationale de Rabat (UIR) |
 | **Scope** | Labs 7 → 9 · charter, data, retrieval, classification, grounded drafting, evaluation |
-| **Report** | [`docs/Linux_Error_Diagnoser_Lab9_Report_BENDI_ALAKHOUCH.pdf`](docs/) |
-
+| **Report** | [`Linux_Error_Diagnoser_Lab9_Report_BENDI_ALAKHOUCH.pdf`](Linux_Error_Diagnoser_Lab9_Report_BENDI_ALAKHOUCH.pdf) |
 ---
 
 ## Why
