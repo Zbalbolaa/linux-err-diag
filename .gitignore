@@ -1,3 +1,10 @@
 .venv/
 __pycache__/
 .pytest_cache/
+
+# Fine-tuning artifacts (~90 MB) — never commit
+results/minilm_finetuned/
+finetune_results.zip
+
+# Headless notebook runs
+notebooks/*.executed.ipynb
