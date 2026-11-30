@@ -121,7 +121,19 @@ Our system trades raw fix rate for **verifiability and safety**: every answer ci
 unsupported steps are declared, and no destructive command reaches the user unflagged.
 Fixes were graded by the authors against each case’s reference fix.
 
-Further analysis in the notebook: per-domain results, robustness (no paths/IDs, first line only,
+### Fine-tuned classifier on synthetic data (after Lab 9 review)
+
+Notebook `notebooks/03_finetune_synthetic.ipynb`, 100 % non-LLM:
+- **Synthetic dataset**: `scripts/gen_synthetic.py` fills 112 hand-written templates (16 per class,
+  7 classes incl. `other`) with random packages, services, paths, devices, UUIDs, IPs → **1,134 errors**.
+- **Split by template**: every error format in the test set is unseen in training.
+- **Models**: TF-IDF (words / char n-grams) + Naive Bayes, logistic regression, linear SVM, and a
+  **fine-tuned MiniLM-L6 transformer** (all weights updated, best epoch chosen on validation templates).
+- **Evaluation**: macro-F1 on unseen templates with bootstrap CIs and McNemar tests, the 24 hand-written
+  cases (incl. out-of-corpus detection), learning curves, error analysis, and retrieval re-measured on
+  180 synthetic errors (tighter intervals than the 18 hand-written cases).
+
+Further analysis in the Lab 9 notebook: per-domain results, robustness (no paths/IDs, first line only,
 typos), RRF and indexing sensitivity, failure analysis, latency per stage.
 
 ## Quick start
@@ -134,11 +146,13 @@ typos), RRF and indexing sensitivity, failure analysis, latency per stage.
 **Local**
 ```bash
 git clone https://github.com/Zbalbolaa/linux-err-diag.git && cd linux-err-diag
-bash run_all.sh --no-fetch        # venv, eval set, tests, coverage check (reuses data/corpus.jsonl)
-python -m pytest -q tests         # risk flagger unit tests
+bash run_all.sh --no-fetch                 # venv, eval set, tests, coverage check (reuses the data)
+export GEMINI_API_KEY=...                  # optional: enables the Gemini drafter
+bash run_all.sh --no-fetch --eval          # + ML stack and the full Lab 9 notebook, headless
 ```
-Rebuilding the corpus (`bash run_all.sh`) downloads the Arch Wiki pages; run it on a machine with
-internet access.
+`--eval` writes `notebooks/02_lab9_final.executed.ipynb` and `results/`. Without `--no-fetch`, the
+script also re-downloads the Arch Wiki corpus and the man pages (internet access needed).
+`bash run_all.sh --help` lists the options.
 
 ## Repository layout
 
@@ -146,16 +160,18 @@ internet access.
 linux-err-diag/
 ├── data/
 │   ├── corpus.jsonl          # 2,995 Arch Wiki sections (page, section, url, text, domain)
-│   ├── eval_24.jsonl         # 24 test errors with reference page and fix
+│   ├── eval_24.jsonl         # 24 hand-written test errors with reference page and fix
+│   ├── synthetic.jsonl       # 1,134 synthetic errors (train / test split by template)
 │   └── man/                  # 49 man pages (collected, not yet indexed)
 ├── notebooks/
-│   └── 02_lab9_final.ipynb   # full pipeline + evaluation + broader analysis + live demo
+│   ├── 02_lab9_final.ipynb   # full pipeline + evaluation + broader analysis + live demo
+│   └── 03_finetune_synthetic.ipynb  # synthetic data + classic baselines + fine-tuned MiniLM
 ├── results/                  # summary.json, figures, Gemini response cache
-├── scripts/                  # corpus download, eval-set builder, coverage check
+├── scripts/                  # corpus download, eval-set builder, synthetic generator, coverage check
 ├── src/risk_flagger.py       # stage 4, rule-based (v2)
 ├── tests/                    # flagger unit tests
 ├── docs/                     # Lab 9 report (PDF) and slides
-└── run_all.sh                # one-command data setup
+└── run_all.sh                # setup, tests and headless evaluation (--no-fetch, --eval)
 ```
 
 ## Limitations
@@ -163,7 +179,7 @@ linux-err-diag/
 - **Small test set**: 18 covered cases give wide confidence intervals; retriever and thresholds were tuned on them.
 - **Out-of-corpus detection** relies on Gemini; no classifier signal separated those errors.
 - **End-to-end run incomplete**: 18 of 24 cases, because of the free Gemini API quota.
-- **Synthetic errors**: the eval set still needs real captures from our VMs (`source` field).
+- **Synthetic data**: templates were written by us; real captures from our VMs are still needed to confirm.
 - **Man pages** are collected but not indexed yet.
 
 ## Roadmap
